@@ -21,6 +21,7 @@ node_modules
 *.sublime-workspace
 
 # IDE - VSCode
+.vscode/
 .vscode/*
 !.vscode/settings.json
 !.vscode/tasks.json
@@ -49,4 +50,18 @@ Thumbs.db
 .local/
 start.ps1
 .env
+.env.*
 *.env
+
+# Secrets / credentials
+*.key
+*.pem
+*.crt
+*.p12
+*.pfx
+
+# Logs
+*.log
+
+# OS / temp
+*.swp
