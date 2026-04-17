@@ -149,9 +149,9 @@ export function Chat() {
   };
 
   return (
-    <div className="flex h-[calc(100vh-8rem)] gap-4">
+    <div className="flex h-[calc(105vh-8rem)] gap-4 mt-4">
       {/* Sidebar */}
-      <Card className="w-80 flex flex-col border-r shadow-sm overflow-hidden hidden md:flex">
+      <Card className="w-100 flex flex-col border-r shadow-sm hidden md:flex"> 
         <div className="p-4 border-b">
           <Button onClick={handleCreateNew} className="w-full justify-start" disabled={createConv.isPending}>
             <Plus className="mr-2 h-4 w-4" />
