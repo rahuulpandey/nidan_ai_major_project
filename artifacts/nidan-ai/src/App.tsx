@@ -11,6 +11,7 @@ import { Chat } from "@/pages/chat";
 import { Analyze } from "@/pages/analyze";
 import { Reports } from "@/pages/reports";
 import { Doctors } from "@/pages/doctors";
+import { News } from "@/pages/news"; 
 import { Settings } from "@/pages/settings";
 import { Layout } from "@/components/layout";
 
@@ -121,6 +122,7 @@ function ClerkProviderWithRoutes() {
             <Route path="/analyze" component={() => <ProtectedRoute component={Analyze} />} />
             <Route path="/reports" component={() => <ProtectedRoute component={Reports} />} />
             <Route path="/doctors" component={() => <ProtectedRoute component={Doctors} />} />
+            <Route path="/news" component={() => <ProtectedRoute component={News} />} />
             <Route path="/settings" component={() => <ProtectedRoute component={Settings} />} />
             
             <Route component={NotFound} />

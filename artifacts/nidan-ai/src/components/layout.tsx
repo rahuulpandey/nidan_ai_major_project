@@ -8,7 +8,8 @@ import {
   Stethoscope, 
   Settings as SettingsIcon,
   Menu,
-  HeartPulse
+  HeartPulse,
+  Newspaper
 } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
@@ -21,6 +22,7 @@ const navigation = [
   { name: "Image Analysis", href: "/analyze", icon: FileImage },
   { name: "Reports", href: "/reports", icon: Files },
   { name: "Doctors", href: "/doctors", icon: Stethoscope },
+  { name: "Health News", href: "/news", icon: Newspaper },
   { name: "Settings", href: "/settings", icon: SettingsIcon },
 ];
 
