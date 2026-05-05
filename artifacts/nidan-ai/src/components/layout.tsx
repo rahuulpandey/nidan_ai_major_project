@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 
 const navigation = [
-  { name: "Dashboard", href: "/", icon: Activity },
+  { name: "Dashboard", href: "/Dashboard", icon: Activity },
   { name: "Health Chat", href: "/chat", icon: MessageSquare },
   { name: "Image Analysis", href: "/analyze", icon: FileImage },
   { name: "Reports", href: "/reports", icon: Files },
@@ -75,7 +75,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
               <NavLinks />
             </div>
             <div className="p-4 border-t flex items-center shrink-0">
-              <UserButton afterSignOutUrl="/sign-in" />
+              <UserButton 
+                afterSignOutUrl="/sign-in" />
               <div className="ml-3 flex flex-col">
                 <span className="text-sm font-medium text-foreground">{user?.fullName}</span>
                 <span className="text-xs text-muted-foreground truncate w-40">{user?.primaryEmailAddress?.emailAddress}</span>

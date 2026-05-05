@@ -2,10 +2,10 @@ import { Router } from "express";
 
 const router = Router();
 
-router.get("/api/news/health", async (req, res) => {
+router.get("/news/health", async (req, res) => {
   try {
     const response = await fetch(
-      `https://newsapi.org/v2/top-headlines?category=health&language=en&pageSize=6&apiKey=${process.env.NEWS_API_KEY}`
+      `https://newsapi.org/v2/top-headlines?category=health&language=en&pageSize=24&apiKey=${process.env.NEWS_API_KEY}`
     );
     const data = await response.json();
     

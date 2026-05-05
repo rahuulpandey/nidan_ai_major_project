@@ -14,6 +14,10 @@ import { Doctors } from "@/pages/doctors";
 import { News } from "@/pages/news"; 
 import { Settings } from "@/pages/settings";
 import { Layout } from "@/components/layout";
+import LandingPage from "./pages/LandingPage.tsx";
+
+
+
 
 const queryClient = new QueryClient();
 
@@ -33,9 +37,15 @@ if (!clerkPubKey) {
 
 function SignInPage() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-50/50 p-4 dark:bg-zinc-950/50">
+    <div className="flex min-h-screen items-center justify-center bg-gray-50/50 px-4 dark:bg-zinc-950/50">
       <div className="w-full max-w-md">
-        <SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} />
+        <SignIn 
+          routing="path" 
+          path={`${basePath}/sign-in`} 
+          signUpUrl={`${basePath}/sign-up`}
+          // afterSignInUrl={`${basePath}/Dashboard`}
+          fallbackRedirectUrl={`${basePath}/Dashboard`}
+        />
       </div>
     </div>
   );
@@ -45,24 +55,15 @@ function SignUpPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-gray-50/50 p-4 dark:bg-zinc-950/50">
       <div className="w-full max-w-md">
-        <SignUp routing="path" path={`${basePath}/sign-up`} signInUrl={`${basePath}/sign-in`} />
+        <SignUp 
+          routing="path" 
+          path={`${basePath}/sign-up`} 
+          signInUrl={`${basePath}/sign-in`}
+          // afterSignUpUrl={`${basePath}/chat`}
+          fallbackRedirectUrl={`${basePath}/chat`}
+        />
       </div>
     </div>
-  );
-}
-
-function HomeRedirect() {
-  return (
-    <>
-      <Show when="signed-in">
-        <Layout>
-          <Dashboard />
-        </Layout>
-      </Show>
-      <Show when="signed-out">
-        <Redirect to="/sign-in" />
-      </Show>
-    </>
   );
 }
 
@@ -82,20 +83,21 @@ function ProtectedRoute({ component: Component }: { component: React.ComponentTy
 }
 
 function ClerkQueryClientCacheInvalidator() {
-  const { addListener } = useClerk();
+  const { user } = useClerk();
   const queryClient = useQueryClient();
-  const prevUserIdRef = useRef<string | null | undefined>(undefined);
+  const prevUserIdRef = useRef<string | null>(null);
 
   useEffect(() => {
-    const unsubscribe = addListener(({ user }) => {
-      const userId = user?.id ?? null;
-      if (prevUserIdRef.current !== undefined && prevUserIdRef.current !== userId) {
-        queryClient.clear();
-      }
-      prevUserIdRef.current = userId;
-    });
-    return unsubscribe;
-  }, [addListener, queryClient]);
+    const currentUserId = user?.id ?? null;
+    
+    // Clear cache if user changed (including logout and new login)
+    if (prevUserIdRef.current !== null && prevUserIdRef.current !== currentUserId) {
+      console.log('Clearing cache - user changed from', prevUserIdRef.current, 'to', currentUserId);
+      queryClient.clear();
+    }
+    
+    prevUserIdRef.current = currentUserId;
+  }, [user?.id, queryClient]);
 
   return null;
 }
@@ -117,13 +119,15 @@ function ClerkProviderWithRoutes() {
             <Route path="/sign-in/*?" component={SignInPage} />
             <Route path="/sign-up/*?" component={SignUpPage} />
             
-            <Route path="/" component={HomeRedirect} />
+            <Route path="/" component={LandingPage} />
+            <Route path="/dashboard" component={() => <ProtectedRoute component={Dashboard} />} />
             <Route path="/chat" component={() => <ProtectedRoute component={Chat} />} />
             <Route path="/analyze" component={() => <ProtectedRoute component={Analyze} />} />
             <Route path="/reports" component={() => <ProtectedRoute component={Reports} />} />
             <Route path="/doctors" component={() => <ProtectedRoute component={Doctors} />} />
             <Route path="/news" component={() => <ProtectedRoute component={News} />} />
             <Route path="/settings" component={() => <ProtectedRoute component={Settings} />} />
+            
             
             <Route component={NotFound} />
           </Switch>

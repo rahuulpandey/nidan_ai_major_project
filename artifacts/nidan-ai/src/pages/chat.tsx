@@ -19,6 +19,8 @@ import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { Download } from 'lucide-react';
+import jsPDF from 'jspdf';
 
 export function Chat() {
   const queryClient = useQueryClient();
@@ -148,6 +150,69 @@ export function Chat() {
     }
   };
 
+  const downloadChatAsPDF = (conv : any) => {
+  const doc = new jsPDF();
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const pageHeight = doc.internal.pageSize.getHeight();
+  const margin = 15;
+  const maxWidth = pageWidth - 2 * margin;
+  let yPosition = 20;
+
+  // Header
+  doc.setFontSize(16);
+  doc.setFont('helvetica', 'bold');
+  doc.text('NIDAN.ai - Health Chat', margin, yPosition);
+  
+  yPosition += 10;
+  doc.setFontSize(10);
+  doc.setFont('helvetica', 'normal');
+  doc.text(`Date: ${new Date(conv.createdAt).toLocaleDateString()}`, margin, yPosition);
+  
+  yPosition += 5;
+  doc.text(`Time: ${new Date(conv.createdAt).toLocaleTimeString()}`, margin, yPosition);
+  
+  yPosition += 10;
+  doc.setDrawColor(200, 200, 200);
+  doc.line(margin, yPosition, pageWidth - margin, yPosition);
+  yPosition += 10;
+
+  // Messages
+  (conv.messages || []).forEach((message: any, index: number) => {
+    // Check if we need a new page
+    if (yPosition > pageHeight - 30) {
+      doc.addPage();
+      yPosition = 20;
+    }
+
+    // Role label
+    doc.setFontSize(11);
+    doc.setFont('helvetica', 'bold');
+    const roleLabel = message.role === 'user' ? 'You:' : 'NIDAN AI:';
+    doc.text(roleLabel, margin, yPosition);
+    yPosition += 7;
+
+    // Message content
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(10);
+    
+    const lines = doc.splitTextToSize(message.content, maxWidth);
+    lines.forEach((line: string) => {
+      if (yPosition > pageHeight - 20) {
+        doc.addPage();
+        yPosition = 20;
+      }
+      doc.text(line, margin, yPosition);
+      yPosition += 5;
+    });
+
+    yPosition += 5; // Space between messages
+  });
+
+  // Save the PDF
+  const fileName = `nidan-chat-${new Date(conv.createdAt).toISOString().split('T')[0]}.pdf`;
+  doc.save(fileName);
+  };
+
   return (
     <div className="flex h-[calc(105vh-8rem)] gap-4 mt-4">
       {/* Sidebar */}
@@ -174,17 +239,35 @@ export function Chat() {
                 )}
               >
                 <div className="flex items-center overflow-hidden min-w-0 flex-1">
-                  <MessageSquare className="h-4 w-4 mr-2 shrink-0" />
-                  <span className="truncate text-sm font-medium min-w-0">{conv.title || "New Conversation"}</span>
-                </div>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-6 w-6 opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive"
-                  onClick={(e) => handleDelete(conv.id, e)}
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
+                      <MessageSquare className="h-4 w-4 mr-2 shrink-0" />
+                      <span className="truncate text-sm font-medium min-w-0">{conv.title || "New Conversation"}</span>
+                    </div>
+                    <div className="flex gap-1 opacity-0 group-hover:opacity-100">
+  {activeConvId === conv.id && (
+    <Button
+      variant="ghost"
+      size="icon"
+      className="h-6 w-6 text-muted-foreground hover:text-blue-500"
+      onClick={(e) => {
+        e.stopPropagation();
+        if (activeConversation) {
+          downloadChatAsPDF(activeConversation);
+        }
+      }}
+      title="Download as PDF"
+    >
+      <Download className="h-4 w-4" />
+    </Button>
+  )}
+  <Button
+    variant="ghost"
+    size="icon"
+    className="h-6 w-6 text-muted-foreground hover:text-destructive"
+    onClick={(e) => handleDelete(conv.id, e)}
+  >
+    <Trash2 className="h-4 w-4" />
+  </Button>
+</div>
               </div>
             ))}
           </div>
